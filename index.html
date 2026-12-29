@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Compare prime pairs as waves on a loop, then release the curve between 103 and 107 as a string with fixed ends.">
+<title>Why two lobes? · Prime pairs on a string</title>
+<style>
+:root{
+  --background:#fff;--foreground:#102740;--muted-foreground:#43596c;--rule:#b6cadd;
+  --accent:#006957;--accent-bg:#e6f5ef;--viz-series-1:#1057c2;--viz-series-2:#b83f0c;
+  --font-size-base:16px
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --background:#0d1926;--foreground:#ecf4fb;--muted-foreground:#becfdf;--rule:#465e74;
+    --accent:#85e0c3;--accent-bg:#173b36;--viz-series-1:#79b2ff;--viz-series-2:#ffa069
+  }
+}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(100%,900px);padding:clamp(14px,4vw,36px);font:1rem/1.45 system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+header,footer,.viz-row,.form-check{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;font-size:.81rem}
+header{border-bottom:2px solid currentColor;padding-bottom:.6rem;letter-spacing:.07em;color:var(--accent);font-weight:700}
+footer{border-top:1px solid var(--rule);padding:1rem 0 0;margin-top:1.55rem;color:var(--muted-foreground)}
+h1{font-size:clamp(2rem,6.6vw,3rem);margin:.55rem 0 .7rem;line-height:1.12;letter-spacing:-.04em}
+a{color:var(--accent);text-underline-offset:.18em}
+p{margin:0;max-width:76ch}
+.hint{color:var(--muted-foreground);font-size:.92rem}
+button,select{font:inherit;background:var(--background);color:var(--foreground);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:7px 12px;cursor:pointer}
+button{font-size:.93rem;font-weight:600}
+button[aria-pressed=true],.btn-primary{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+:is(select,input,button,a):focus-visible{outline:3px solid var(--viz-series-1);outline-offset:3px}
+button:hover,select:hover{border-color:var(--accent)}
+.viz-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:.6rem;align-items:end}
+.form-label{font-size:.92rem;display:grid;gap:.23rem;font-weight:550;min-width:0}
+.form-check{min-height:44px;cursor:pointer;font-size:.93rem}
+.form-check input{width:20px;height:20px;cursor:pointer}
+input{accent-color:var(--accent)}
+.form-select{width:100%;font-size:1rem;font-weight:400}
+.form-range{width:100%;margin:0;cursor:pointer;min-height:36px}
+.text-small{font-size:.83rem}
+.text-muted{color:var(--muted-foreground)}
+.tabular-nums{font-variant-numeric:tabular-nums}
+#st-perc,#st-rstats{font-weight:650;color:var(--accent)}
+#st-perc{font-size:.94rem}
+#st-pair{max-width:440px}
+details{margin-top:1.3rem;background:var(--accent-bg);padding:12px 16px}
+summary{font-weight:650;color:var(--accent);cursor:pointer}
+details p{margin-top:10px;font-size:.91rem}
+
+    #tpstrings{--g:var(--font-size-base);display:grid;grid-template-columns:minmax(0,1fr);row-gap:calc(var(--g)*.65);color:var(--foreground)}
+    #tpstrings .sts-band{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:calc(var(--g)*.35)}
+    #tpstrings .sts-frame{display:block;width:100%;height:auto;overflow:visible}
+    #tpstrings .sts-frame text{fill:var(--foreground);font-weight:400}
+    #tpstrings .sts-frame .sts-ink{stroke:var(--viz-series-1)}
+    #tpstrings .sts-frame .sts-ref{stroke:var(--muted-foreground)}
+    #tpstrings .sts-frame .sts-knot{fill:var(--viz-series-2);stroke:var(--background)}
+    #tpstrings .sts-controls{display:flex;align-items:center;gap:calc(var(--g)*.8)}
+    #tpstrings .sts-controls label{flex:1;min-width:0}
+
+    #tpstrings .sts-field{min-width:0}
+
+    #tpstrings [hidden]{display:none}
+    #tpstrings .sts-panel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);row-gap:calc(var(--g)*.65)}
+    #tpstrings .sts-ring{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:center;gap:calc(var(--g)*.65)}
+    #tpstrings .sts-circle{width:100%;max-width:342px;margin-inline:auto;display:block}
+    #tpstrings .sts-key{display:inline-flex;gap:calc(var(--g)*.36);align-items:center}
+    #tpstrings .sts-swatch{display:inline-block;width:calc(var(--g)*1.4);border-top:2px solid var(--viz-series-1)}
+    #tpstrings .sts-env{border-top:2px dashed var(--viz-series-2)}
+    #tpstrings .sts-sw{display:inline-block;width:calc(var(--g)*.62);height:calc(var(--g)*.62);border-radius:50%;background:var(--foreground)}
+    @media(max-width:548px){#tpstrings .sts-circle{max-width:248px}}
+  </style>
+</head>
+<body>
+<header><span>PRIME PAIRS ON A STRING</span><span>JEFF GRANNIS</span></header>
+<main>
+<h1>Why two lobes?</h1>
+<noscript>Enable JavaScript for the two simulations. The poster and the mathematical note also work without JavaScript.</noscript>
+<div id="tpstrings">
+
+  <div class="viz-row" role="group" aria-label="String model">
+    <button class="btn" type="button" aria-pressed="true" aria-controls="st-loop" id="st-ringtab">Atlas loop</button>
+    <button class="btn" type="button" aria-pressed="false" aria-controls="st-pinned" id="st-pintab">Pinned window</button>
+  </div>
+  <section id="st-loop" class="sts-panel" aria-label="Traveling wave on a loop">
+    <p class="hint">Compare 41 and 43 with 419 and 421. Then try the two pairs centered on 105. The enlarged arc shows six cycles of the fine wave.</p>
+    <div class="viz-controls">
+      <label class="form-label">Prime pair
+        <select class="form-select" id="st-pair" aria-label="Prime pair">
+          <option value="42,1">41 and 43 · gap 2</option>
+          <option value="420,1">419 and 421 · gap 2</option>
+          <option value="105,2">103 and 107 · gap 4</option>
+          <option value="105,4">101 and 109 · gap 8</option>
+          <option value="108,1">107 and 109 · gap 2</option>
+          <option value="570,1">569 and 571 · gap 2</option>
+          <option value="600,1">599 and 601 · gap 2</option>
+        </select>
+      </label>
+    </div>
+    <div class="sts-band text-small" id="st-rstats" aria-live="polite"></div>
+    <div class="sts-ring">
+      <svg class="sts-circle" id="st-round" viewBox="0 0 320 320" role="img" aria-label="Closed string with the two prime waves superposed"></svg>
+      <div class="sts-field">
+        <div class="sts-band text-small text-muted"><span>Right-hand arc</span><span class="tabular-nums" id="st-degrees"></span></div>
+        <svg id="st-zoom" class="sts-frame" role="img" aria-label="Magnified displacement near the right edge of the loop"></svg>
+        <div class="sts-band text-small"><span class="sts-key"><span class="sts-swatch"></span>String</span><span class="sts-key"><span class="sts-swatch sts-env"></span>Envelope</span><span class="sts-key"><span class="sts-sw"></span>Zeros of envelope</span></div>
+      </div>
+    </div>
+    <label class="form-label" for="st-travel">
+      <span class="sts-band"><span>Travel around the loop</span><output id="st-angle" class="tabular-nums">0°</output></span>
+      <input type="range" class="form-range" id="st-travel" min="0" max="3600" value="0" step="1" aria-label="Travel around the loop">
+    </label>
+  </section>
+  <section id="st-pinned" class="sts-panel" aria-label="Release of a fixed-end string" hidden>
+  <p class="hint">At 420, compare the twins alone with the full window. Choose Mode 3 and widen the window to see how the endpoints change its share of the energy.</p>
+  <div class="viz-controls">
+    <label class="form-label">Center and neighbors
+      <select class="form-select" id="st-center" aria-label="Center and neighbors">
+        <option value="420">420 · 419 and 421</option>
+        <option value="42">42 · 41 and 43</option>
+        <option value="108">108 · 107 and 109</option>
+        <option value="570">570 · 569 and 571</option>
+        <option value="600">600 · 599 and 601</option>
+        <option value="8820">8,820 · 8,819 and 8,821</option>
+        <option value="18060">18,060 · 18,059 and 18,061</option>
+        <option value="33180">33,180 · 33,179 and 33,181</option>
+        <option value="91140">91,140 · 91,139 and 91,141</option>
+        <option value="128940">128,940 · 128,939 and 128,941</option>
+        <option value="149100">149,100 · 149,099 and 149,101</option>
+        <option value="217980">217,980 · 217,979 and 217,981</option>
+        <option value="342">342 · composite neighbors</option>
+      </select>
+    </label>
+    <label class="form-label">Source
+      <select class="form-select" id="st-source" aria-label="Source">
+        <option value="all">Full window</option>
+        <option value="twins">Twin primes only</option>
+        <option value="other">Other primes only</option>
+        <option value="wide">Wider window</option>
+        <option value="omit">Wider, omit 103 and 107</option>
+      </select>
+    </label>
+  </div>
+  <div class="sts-field">
+    <div class="sts-band text-small text-muted">
+      <span class="tabular-nums" id="st-domain"></span>
+      <span id="st-scale">Height rescaled</span>
+    </div>
+    <svg id="st-string" class="sts-frame" role="img" aria-label="Fixed string, with its initial shape and its motion over time">
+      <defs>
+        <linearGradient id="tpswash" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0" stop-color="var(--viz-series-1)" stop-opacity=".23"/>
+          <stop offset="1" stop-color="var(--viz-series-1)" stop-opacity=".03"/>
+        </linearGradient>
+      </defs>
+      <g id="st-back"></g>
+      <g id="st-fixed"></g>
+      <g id="st-ghost"></g>
+      <g id="st-live"></g>
+      <g id="st-labels" class="text-small tabular-nums"></g>
+    </svg>
+    <div class="sts-band">
+      <div class="viz-row">
+        <button type="button" class="btn btn-primary" id="st-go">Play cycle</button>
+        <button type="button" class="btn" id="st-start">Return to start</button>
+      </div>
+      <label class="form-check"><input class="form-check-input" id="st-sheet" type="checkbox" checked><span class="form-check-label">Show time surface</span></label>
+    </div>
+  </div>
+  <div class="sts-controls">
+    <label for="st-phase"><span class="sts-band"><span class="text-small">Time in one cycle</span><output id="st-where" class="tabular-nums text-small">0%</output></span>
+      <input type="range" class="form-range" id="st-phase" aria-label="Time in one cycle" min="0" max="1000" value="0" step="1">
+    </label>
+  </div>
+  <div class="sts-band">
+    <div class="viz-row" role="group" aria-label="Show entire string or a single mode">
+      <button type="button" class="btn" data-mode="0" aria-pressed="true">All modes</button>
+      <button type="button" class="btn" data-mode="1" aria-pressed="false">Mode 1</button>
+      <button type="button" class="btn" data-mode="3" aria-pressed="false">Mode 3</button>
+    </div>
+    <div class="text-small tabular-nums" id="st-perc" aria-live="polite"></div>
+  </div>
+  </section>
+  <script>
+  (()=>{
+    const root=document.getElementById('tpstrings'),el=k=>root.querySelector('#st-'+k);
+    const center=el('center'),src=el('source'),phase=el('phase'),stage=el('string'),go=el('go'),sheet=el('sheet');
+    const ns='http://www.w3.org/2000/svg',pi=Math.PI,fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:4});
+    const make=(g,name,attrs,txt)=>{const a=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>a.setAttribute(k,v));if(txt!=null)a.textContent=txt;g.appendChild(a);return a};
+    const prime=q=>{if(q<2)return false;for(let i=2;i*i<=q;i++)if(!(q%i))return false;return true};
+    let n=420,r=8,kn=[],t=0,mode=0,amps=[],frac=[],w=0,height=0,dx=0,dz=0,x0=0,L=0,y0=0,scale=1,max=0,raf=0,started=0,old=0;
+    let trace,shade,dots,tags,slice,initial;
+    const clamp=u=>Math.max(0,Math.min(1,u));
+    const at=s=>{let v=0;for(const e of kn)v+=e.f*(Math.min(s,e.s)-e.s*s);return v};
+    // Odd, two-periodic extension for the zero-velocity wave solution.
+    const odd=z=>{z=((z%2)+2)%2;return z<=1?at(z):-at(2-z)};
+    const value=(s,p)=>mode?amps[mode]*Math.sin(mode*pi*s)*Math.cos(2*pi*mode*p):(odd(s-2*p)+odd(s+2*p))/2;
+    const pt=(s,v,z=0)=>[(x0+s*L+z*dx).toFixed(2),(y0-scale*v-z*dz).toFixed(2)];
+    function path(p,z=0,coarse=false){
+      const samples=[0];
+      if(mode){const k=coarse?72:164;for(let j=1;j<=k;j++)samples.push(j/k)}
+      else{
+        samples.push(1);
+        for(let e of kn){
+          for(let offset of [2*p,-2*p]){
+            const u=(e.s+offset+2)%2;
+            samples.push(clamp(u>1?2-u:u))
+          }
+        }
+        samples.sort((a,b)=>a-b)
+      }
+      return 'M'+samples.map(s=>pt(s,value(s,p),z).join(',')).join('L')
+    }
+    // Work on the integer 16x grid. The five jump multipliers come from G.
+    function calc(){
+      n=Number(center.value);
+      const edges=n%4===0&&prime(n/4-2)&&prime(n/4+2);
+      for(const opt of src.options){
+        opt.disabled=(n===342&&['twins','other'].includes(opt.value))||(opt.value==='omit'&&!edges);
+        if(opt.value==='omit')opt.textContent=edges?'Wider, omit '+fmt(n/4-2)+' and '+fmt(n/4+2):'Wider without edge primes';
+      }
+      if(src.selectedOptions[0].disabled)src.value='all';
+      r=['wide','omit'].includes(src.value)?9:8;
+      const a=4*(n-r),b=4*(n+r),h=Math.log1p((b-a)/a);kn=[];
+      for(let [k,d] of [[1,1],[4,-2],[16,-3],[64,8],[256,-4]]){
+        for(let q=Math.floor(a/k)+1;q*k<b;q++){
+          if(!prime(q))continue;
+          const twin=Math.abs(n-q)===1;
+          if(src.value==='twins'&&!twin||src.value==='other'&&twin||src.value==='omit'&&Math.abs(q-n/4)===2)continue;
+          const s=Math.log1p((k*q-a)/a)/h;
+          kn.push({q,s,f:-h*d*Math.log(q)/(2*Math.sqrt(q)),twin});
+        }
+      }
+      kn.sort((a,b)=>a.s-b.s);
+      const den=kn.reduce((sum,e)=>sum+e.f*at(e.s),0);
+      for(const k of [1,3]){
+        amps[k]=2*kn.reduce((s,e)=>s+e.f*Math.sin(k*pi*e.s),0)/(k*pi)**2;
+        frac[k]=den>0?100*(k*pi*amps[k])**2/(2*den):0
+      }
+      const show=k=>frac[k]<.05&&frac[k]>0?'<0.1%':frac[k].toFixed(1)+'%';
+      el('perc').textContent='Energy · Mode 1  '+show(1)+'   /   Mode 3  '+show(3);
+      el('domain').textContent='x from '+fmt(a/16)+' to '+fmt(b/16)+' · log spacing';
+      stage.setAttribute('aria-label','Center '+n+', '+src.selectedOptions[0].textContent+'. '+kn.length+' interior bends. '+el('perc').textContent+'. '+(mode?'Showing mode '+mode:'Showing the full motion')+'.');
+    }
+    function layout(){
+      w=Math.round(stage.parentNode.clientWidth);
+      if(!w)return;
+      const sheetOn=sheet.checked,narrow=w<470;
+      height=sheetOn?(narrow?238:282):(narrow?193:228);
+      x0=narrow?16:31;dx=sheetOn?w*.105:0;dz=sheetOn?height*.48:0;
+      L=w-2*x0-dx;y0=height*.5+dz*.5;
+      max=mode?Math.abs(amps[mode]):Math.max(0,...kn.map(e=>Math.abs(at(e.s))));
+      scale=(height*.5-dz*.5-20)/(max||1);
+      stage.setAttribute('viewBox','0 0 '+w+' '+height);
+      for(let name of ['back','fixed','ghost','live','labels'])el(name).replaceChildren();
+      const back=el('back'),fixed=el('fixed'),ref=el('ghost'),live=el('live'),labels=el('labels');
+      if(sheetOn){
+        const layers=narrow?35:53;
+        for(let i=layers;i>0;i--){
+          const z=i/layers;
+          make(back,'path',{d:path(z,z,true),class:'sts-ink','stroke-width':1.05,'stroke-linejoin':'round',fill:'none',opacity:.12+.33*(1-z)})
+        }
+        for(let k=0;k<=20;k++){
+          let pts=[];
+          for(let j=0;j<=96;j++){
+            const p=j/96;pts.push(pt(k/20,value(k/20,p),p).join(','))
+          }
+          make(back,'polyline',{points:pts.join(' '),fill:'none',class:'sts-ink',opacity:(k===20||k===0) ? .52 : .122,'stroke-width':.85})
+        }
+        slice=make(back,'path',{class:'sts-ink',fill:'none','stroke-width':1.8,opacity:.85});
+      }
+      make(fixed,'line',{x1:x0,x2:x0+L,y1:y0,y2:y0,class:'sts-ref',opacity:.56,'stroke-width':1});
+      initial=make(ref,'path',{d:path(0),class:'sts-ref','stroke-dasharray':'4 4',fill:'none','stroke-width':1.3,opacity:0});
+      shade=make(live,'path',{fill:'url(#tpswash)',stroke:'none'});
+      trace=make(live,'path',{fill:'none',class:'sts-ink','stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round'});
+      for(let x of [x0,x0+L]){
+        make(live,'circle',{cx:x,cy:y0,r:4.5,stroke:'var(--background)','stroke-width':1.4,fill:'var(--foreground)'});
+      }
+      for(const s of [0,1]){
+        make(labels,'text',{x:x0+s*L+(s?7:-7),y:height-4,'text-anchor':s?'end':'start'},fmt((n+(s?1:-1)*r)/4));
+      }
+      tags=make(labels,'g',{});
+      dots=make(live,'g',{});
+      if(!mode){
+        for(const e of kn){
+          const [sx,sy]=pt(e.s,at(e.s)),x=+sx,y=+sy;
+          if(e.twin){
+            const d=e.q<n?-1:1;
+            const yTag=y0+Math.sign(at(e.s)||1)*(-1)*(height*.5-dz*.5-6);
+            const ux=x+d*(narrow?10:17);
+            make(tags,'path',{d:'M'+sx+','+sy+' L'+ux+','+yTag,class:'sts-ref',opacity:.77,fill:'none'});
+            make(tags,'text',{x:ux+d*4,y:yTag+4,'text-anchor':d>0?'start':'end'},fmt(e.q));
+            make(dots,'path',{d:'M'+x+','+(y-5.8)+'l5.8,5.8 -5.8,5.8 -5.8,-5.8Z',class:'sts-knot','stroke-width':1.3});
+          }else make(dots,'circle',{cx:x,cy:y,r:2.55,fill:'var(--viz-series-1)',stroke:'var(--background)','stroke-width':.9});
+        }
+      }
+      draw();
+    }
+    function draw(){
+      if(!trace)return;
+      const v=path(t),home=t<.00001||t>.99999;
+      trace.setAttribute('d',v);
+      shade.setAttribute('d',v+'Z');
+      if(sheet.checked){slice.setAttribute('d',path(t,t));slice.setAttribute('opacity',home?0:.85)}
+      initial.setAttribute('opacity',home?0:.67);
+      dots.setAttribute('opacity',home?1:0);
+      tags.setAttribute('opacity',home?1:0);
+      phase.value=Math.round(t*1000);
+      el('where').textContent=(Math.round(t*1000)/10)+'%';
+      phase.setAttribute('aria-valuetext',el('where').textContent+' of a full cycle');
+    }
+    function halt(){cancelAnimationFrame(raf);raf=0;go.textContent='Play cycle'}
+    function frame(ms){
+      if(!started)started=ms-t*8500;
+      if(ms-old>32||ms>=started+8500){old=ms;t=clamp((ms-started)/8500);draw()}
+      if(t<1)raf=requestAnimationFrame(frame);else halt()
+    }
+    go.onclick=()=>{if(raf){halt();return}if(t>=.9999)t=0;started=0;old=0;go.textContent='Pause';raf=requestAnimationFrame(frame)};
+    phase.oninput=()=>{halt();t=Number(phase.value)/1000;draw()};
+    el('start').onclick=()=>{halt();t=0;draw()};
+    function change(){halt();t=0;calc();layout()}
+    center.onchange=src.onchange=change;
+    sheet.onchange=layout;
+    root.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{
+      mode=Number(btn.dataset.mode);
+      root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      change()
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+    const visible=new IntersectionObserver(rows=>{if(!rows[0].isIntersecting&&raf)halt()});visible.observe(stage);
+    const round=el('round'),zoom=el('zoom'),pair=el('pair'),travel=el('travel'),qt=2*pi;
+    let m,d,h,phi=0,ring,detail,edgeA,edgeB,zw,zh,half;
+    const fg='var(--foreground)',base='var(--muted-foreground)',cyan='var(--viz-series-1)',gold='var(--viz-series-2)';
+    const curve=(a,b,count,fn)=>{
+      let out='';
+      for(let j=0;j<=count;j++){
+        const [x,y]=fn(a+(b-a)*j/count);
+        out+=(j?'L':'M')+x.toFixed(2)+','+y.toFixed(2)
+      }
+      return out
+    };
+    const polar=(t,r)=>[160+r*Math.cos(t),160-r*Math.sin(t)];
+    // The pair is M-d and M+d. Shifted angle t is in radians.
+    const env=t=>Math.cos(d*t),wave=t=>env(t)*Math.cos(m*t-h);
+    function moveRing(){
+      phi=qt*Number(travel.value)/3600;
+      const degrees=(Number(travel.value)/10)+'°';
+      el('angle').textContent=degrees;
+      travel.setAttribute('aria-valuetext',degrees);
+      ring.setAttribute('transform','rotate('+(-Number(travel.value)/10)+' 160 160)');
+      if(!zw)return;
+      const pos=(t,v)=>[5+(zw-10)*(t+half)/(2*half),zh/2-(zh/2-13)*v];
+      detail.setAttribute('d',curve(-half,half,430,t=>pos(t,wave(t-phi))));
+      for(const [sign,edge] of [[1,edgeA],[-1,edgeB]])edge.setAttribute('d',curve(-half,half,128,t=>pos(t,sign*env(t-phi))));
+    }
+    function zoomLayout(){
+      zw=Math.round(zoom.parentNode.clientWidth);
+      if(!zw)return;
+      zh=zw<410?132:174;
+      zoom.replaceChildren();zoom.setAttribute('viewBox','0 0 '+zw+' '+zh);
+      make(zoom,'line',{x1:5,x2:zw-5,y1:zh/2,y2:zh/2,stroke:base,opacity:.65});
+      make(zoom,'line',{x1:zw/2,x2:zw/2,y1:8,y2:zh-8,stroke:base,opacity:.28});
+      detail=make(zoom,'path',{stroke:cyan,'stroke-width':2,fill:'none'});
+      const edge=()=>make(zoom,'path',{stroke:gold,'stroke-width':1.65,'stroke-dasharray':'5 3',fill:'none'});
+      edgeA=edge();edgeB=edge();
+      moveRing()
+    }
+    function newPair(){
+      [m,d]=pair.value.split(',').map(Number);
+      h=Math.floor(Math.log2(m));half=3*qt/m;
+      travel.value=0;
+      const info=m+' carrier cycles per turn · '+(2*d)+' envelope lobes';
+      el('rstats').textContent=info;
+      el('degrees').textContent=(2160/m).toFixed(2)+'° · 6 cycles';
+      round.setAttribute('aria-label','Sum of the angular harmonics of '+(m-d)+' and '+(m+d)+'. '+info+'.');
+      round.replaceChildren();
+      const R=105,A=36;
+      make(round,'circle',{cx:160,cy:160,r:R,fill:'none',stroke:base,opacity:.65,'stroke-width':1.3});
+      ring=make(round,'g',{});
+      make(ring,'path',{d:curve(0,qt,m*16,t=>polar(t,R+A*wave(t)))+'Z',stroke:cyan,'stroke-width':m<90?2.1:m<160?1.45:1.04,'stroke-linejoin':'round',fill:'none'});
+      for(let sign of [1,-1]){
+        make(ring,'path',{d:curve(0,qt,460,t=>polar(t,R+sign*A*env(t)))+'Z',stroke:gold,'stroke-width':2.2,'stroke-dasharray':'5 3',fill:'none'});
+      }
+      for(let j=0;j<2*d;j++){
+        const [cx,cy]=polar((j+.5)*pi/d,R);
+        make(ring,'circle',{cx,cy,r:5,fill:fg,stroke:'var(--background)','stroke-width':1.6})
+      }
+      for(const t of [-half,half]){
+        const [x1,y1]=polar(t,R-A-6),[x2,y2]=polar(t,R+A+9);
+        make(round,'line',{x1,y1,x2,y2,stroke:fg,'stroke-width':1.1,opacity:.56})
+      }
+      make(round,'path',{d:curve(-half,half,60,t=>polar(t,R+A+9)),stroke:fg,'stroke-width':2.6,fill:'none'});
+      zoomLayout()
+    }
+    function switchModel(isRing){
+      halt();
+      el('loop').hidden=!isRing;el('pinned').hidden=isRing;
+      el('ringtab').setAttribute('aria-pressed',String(isRing));el('pintab').setAttribute('aria-pressed',String(!isRing));
+      if(isRing)zoomLayout();else layout()
+    }
+    el('ringtab').onclick=()=>switchModel(true);el('pintab').onclick=()=>switchModel(false);
+    pair.onchange=newPair;travel.oninput=moveRing;
+    newPair();change();
+    new ResizeObserver(()=>{if(Math.round(stage.parentNode.clientWidth)!==w)layout()}).observe(stage.parentNode);
+    new ResizeObserver(()=>{if(Math.round(zoom.parentNode.clientWidth)!==zw)zoomLayout()}).observe(zoom.parentNode);
+  })();
+  </script>
+</div>
+<details>
+  <summary>What determines the shapes?</summary>
+  <p><strong>Atlas loop.</strong> The blue curve shows the sum of two equal-amplitude waves as a change in radius. Their average frequency sets the fine ripples. Their difference counts the zeros of the dashed envelope around the circle. This works for composite frequencies too. Travel by 180° and every displacement changes sign for the odd frequencies shown here.</p>
+  <p><strong>Pinned window.</strong> Take the weighted prime curve from <i>Why 420?</i> and subtract the straight line joining its endpoints on a log axis. The result is a release shape for a string with fixed ends. The surface shows a full period, with time running toward the back. Heights rescale separately for each view. Mode percentages always refer to all the energy of the selected source.</p>
+  <p>The change in height between 103 and 107 has been removed. The energy shares therefore answer a different question from the twins’ 7.25% contribution to that height difference.</p>
+</details>
+</main>
+<footer><span>Classical wave models · 2026</span><a href="Why_Two_Lobes.png">Poster</a><a href="Prime_String_Map.pdf">Mathematical note</a><a href="https://github.com/jeffgrannis/prime-string-map">GitHub</a></footer>
+</body>
+</html>
